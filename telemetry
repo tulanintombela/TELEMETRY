@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TELEMETRY // ACCS Enterprise Command & Control</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-black: #000000;
+            --bg-charcoal: #0C0C0C;
+            --bg-panel: #141414;
+            --bg-white: #FFFFFF;
+            --bg-paper: #F7F7F7;
+            --border-dark: #262626;
+            --border-light: #D4D4D4;
+            --text-muted: #8E8E8E;
+        }
+
+        * {
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: #404040 #0A0A0A;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: var(--bg-black);
+            color: var(--bg-white);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Crisp Monochrome Inputs */
+        .bw-input-dark {
+            background-color: #090909;
+            border: 1px solid #333333;
+            color: #FFFFFF;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .bw-input-dark:focus {
+            outline: none;
+            border-color: #FFFFFF;
+            background-color: #121212;
+        }
+
+        .bw-input-sheet {
+            background-color: transparent;
+            border: 1px solid transparent;
+            color: #000000;
+            width: 100%;
+            padding: 6px 8px;
+            font-size: 13px;
+            transition: all 0.15s ease;
+        }
+        .bw-input-sheet:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+            border-color: #BDBDBD;
+        }
+        .bw-input-sheet:focus {
+            outline: none;
+            background-color: #FFFFFF;
+            border-color: #000000;
+        }
+
+        /* Buttons */
+        .btn-white {
+            background-color: #FFFFFF;
+            color: #000000;
+            border: 1px solid #FFFFFF;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .btn-white:hover {
+            background-color: #E5E5E5;
+            border-color: #E5E5E5;
+        }
+
+        .btn-outline-white {
+            background-color: transparent;
+            color: #FFFFFF;
+            border: 1px solid #404040;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+        .btn-outline-white:hover {
+            border-color: #FFFFFF;
+            background-color: #171717;
+        }
+
+        /* Sidebar Navigation Active State */
+        .nav-btn {
+            border-left: 3px solid transparent;
+            color: #9A9A9A;
+            transition: all 0.15s ease;
+        }
+        .nav-btn:hover {
+            color: #FFFFFF;
+            background-color: #121212;
+        }
+        .nav-btn.active {
+            background-color: #FFFFFF;
+            color: #000000;
+            border-left: 4px solid #000000;
+            font-weight: 700;
+        }
+
+        /* Custom Range Slider (Monochrome) */
+        input[type="range"].bw-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            background: #D4D4D4;
+            border-radius: 2px;
+        }
+        input[type="range"].bw-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            background: #000000;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 0 0 1px #000000;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        /* DFD Canvas Grid */
+        .dfd-canvas-grid {
+            background-color: #FAFAFA;
+            background-image: 
+                radial-gradient(#CCCCCC 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Subtle Pulse for Live Video Call */
+        @keyframes bwPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .animate-bw-pulse {
+            animation: bwPulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col select-none sm:select-auto">
+
+    <!-- =====================================================================
+         1. TOP BAR: PROJECT DROPDOWN, ONBOARDING & COMPANY ACCOUNTING/HARDWARE
+         ===================================================================== -->
+    <header class="h-16 bg-black border-b border-neutral-800 px-4 flex items-center justify-between gap-3 shrink-0 z-30">
+        
+        <!-- Left: TELEMETRY Brand + Active Project Selector Dropdown + Onboard Button -->
+        <div class="flex items-center gap-3 min-w-0">
+            <!-- TELEMETRY Monochrome Logo -->
+            <div class="flex items-center gap-2.5 pr-3 border-r border-neutral-800 shrink-0">
+                <div class="w-8 h-8 bg-white text-black flex items-center justify-center rounded-sm font-black text-base tracking-tighter">
+                    T//
+                </div>
+                <div>
+                    <div class="text-white font-black text-lg tracking-[0.22em] leading-none">TELEMETRY</div>
+                    <div class="text-[9px] text-neutral-400 tracking-[0.18em] uppercase mt-0.5">ACCS // LED SYSTEMS & HARDWARE</div>
+                </div>
+            </div>
+
+            <!-- Project Dropdown Selector -->
+            <div class="flex items-center gap-2 min-w-0">
+                <label for="projectDropdown" class="hidden xl:block text-[10px] font-semibold uppercase tracking-wider text-neutral-400 shrink-0">
+                    Active Project:
+                </label>
+                <div class="relative min-w-[200px] sm:min-w-[290px] max-w-[380px]">
+                    <select id="projectDropdown" onchange="switchProject(this.value)"
+                        class="bw-input-dark w-full text-xs sm:text-sm font-semibold py-2 pl-3 pr-8 rounded-sm appearance-none cursor-pointer truncate">
+                        <!-- Populated dynamically -->
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-white absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Onboard New Project Button -->
+                <button onclick="openOnboardModal()" class="btn-white text-xs px-3 py-2 rounded-sm flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Onboard New Project</span>
+                    <span class="md:hidden">New</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right: Company Financial Accounting Summary, Hardware Specs & Video Call -->
+        <div class="flex items-center gap-2.5 shrink-0">
+            <!-- Company-Wide Financial Snapshot Pill -->
+            <button onclick="openCompanyLedgerModal()" title="Open Company Accounting, Marketing, Savings & Hardware Specs"
+                class="hidden lg:flex items-center gap-3 bg-neutral-950 hover:bg-neutral-900 border border-neutral-800 hover:border-white px-3 py-1.5 rounded-sm text-left transition-all cursor-pointer">
+                <div>
+                    <div class="text-[9px] uppercase tracking-wider text-neutral-400">Company Treasury</div>
+                    <div id="topCompanyBalance" class="text-xs font-bold text-white font-mono-code">R 0</div>
+                </div>
+                <div class="h-6 w-px bg-neutral-800"></div>
+                <div>
+                    <div class="text-[9px] uppercase tracking-wider text-neutral-400">Hardware Fleet</div>
+                    <div id="topHardwareCount" class="text-xs font-bold text-white font-mono-code">45 POS Units</div>
+                </div>
+                <i data-lucide="landmark" class="w-4 h-4 text-neutral-300 ml-1"></i>
+            </button>
+
+            <!-- Active Operator Selector -->
+            <select id="activeUserSelect" onchange="changeActiveUser(this.value)" title="Switch Active Team Member"
+                class="hidden sm:block bw-input-dark text-xs py-2 px-2.5 rounded-sm cursor-pointer">
+                <option value="Thabo M. (Systems Lead)">Thabo M. // Systems</option>
+                <option value="Lerato K. (Hardware Eng)">Lerato K. // Hardware</option>
+                <option value="Sipho N. (SMME Field Ops)">Sipho N. // Field Ops</option>
+                <option value="Amina D. (Product & Finance)">Amina D. // Finance/UX</option>
+            </select>
+
+            <!-- Live Team Video Meeting Trigger -->
+            <button onclick="openVideoModal()" class="btn-outline-white text-xs px-3 py-2 rounded-sm flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Team Call</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. MIDDLE RECTANGULAR WORKSPACE: LEFT SIDEBAR (5 BUTTONS) + MAIN STAGE
+         ===================================================================== -->
+    <div class="flex-1 flex min-h-0 overflow-hidden">
+        
+        <!-- LEFT SIDEBAR NAVIGATION (5 Core Buttons) -->
+        <aside class="w-16 md:w-64 bg-black border-r border-neutral-800 flex flex-col justify-between shrink-0 z-20">
+            <div class="py-3 space-y-1">
+                <div class="hidden md:block px-4 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
+                    Project Command Modules
+                </div>
+
+                <!-- Button 1: Project Description (Picture 1 Charter) -->
+                <button id="nav-description" onclick="switchView('description')" class="nav-btn active w-full px-3 md:px-4 py-3 flex items-center gap-3 text-left cursor-pointer">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+                    <div class="hidden md:block min-w-0">
+                        <div class="text-xs leading-tight truncate">1. Project Description</div>
+                        <div class="text-[10px] opacity-70 truncate">Charter, Scope & Metrics</div>
+                    </div>
+                </button>
+
+                <!-- Button 2: Data Flow Diagram -->
+                <button id="nav-dataflow" onclick="switchView('dataflow')" class="nav-btn w-full px-3 md:px-4 py-3 flex items-center gap-3 text-left cursor-pointer">
+                    <i data-lucide="git-fork" class="w-4 h-4 shrink-0"></i>
+                    <div class="hidden md:block min-w-0">
+                        <div class="text-xs leading-tight truncate">2. Data Flow Diagram</div>
+                        <div class="text-[10px] opacity-70 truncate">Collaborative Architecture</div>
+                    </div>
+                </button>
+
+                <!-- Button 3: Task Process, Gantt & Financials (Picture 2 + Accounting/Hardware) -->
+                <button id="nav-tasks" onclick="switchView('tasks')" class="nav-btn w-full px-3 md:px-4 py-3 flex items-center gap-3 text-left cursor-pointer">
+                    <i data-lucide="gantt-chart-square" class="w-4 h-4 shrink-0"></i>
+                    <div class="hidden md:block min-w-0">
+                        <div class="text-xs leading-tight truncate">3. Tasks, Gantt & Costs</div>
+                        <div class="text-[10px] opacity-70 truncate">Schedule, Resources & Ledger</div>
+                    </div>
+                </button>
+
+                <!-- Button 4: Blockers & Team Updates + Gantt Execution -->
+                <button id="nav-updates" onclick="switchView('updates')" class="nav-btn w-full px-3 md:px-4 py-3 flex items-center justify-between text-left cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0"></i>
+                        <div class="hidden md:block min-w-0">
+                            <div class="text-xs leading-tight truncate">4. Blockers & Updates</div>
+                            <div class="text-[10px] opacity-70 truncate">Time-Log & Task Bottlenecks</div>
+                        </div>
+                    </div>
+                    <span id="sidebarBlockerCount" class="hidden md:inline-block text-[10px] font-mono-code px-1.5 py-0.5 rounded-sm bg-neutral-800 text-white">0</span>
+                </button>
+
+                <!-- Button 5: Live Code & Real-Time Interface Draft -->
+                <button id="nav-code" onclick="switchView('code')" class="nav-btn w-full px-3 md:px-4 py-3 flex items-center gap-3 text-left cursor-pointer">
+                    <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i>
+                    <div class="hidden md:block min-w-0">
+                        <div class="text-xs leading-tight truncate">5. Code & Live Interface</div>
+                        <div class="text-[10px] opacity-70 truncate">Real-Time Draft Preview</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Sidebar Footer: Project Quick Stats & Company Ledger Shortcut -->
+            <div class="p-3 border-t border-neutral-800 space-y-2.5 hidden md:block bg-neutral-950">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-neutral-400">Overall Progress</span>
+                    <span id="sidebarProgressPct" class="font-bold text-white font-mono-code">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-neutral-800 overflow-hidden">
+                    <div id="sidebarProgressBar" class="h-full bg-white transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <button onclick="openCompanyLedgerModal()" class="w-full btn-outline-white text-[11px] py-1.5 px-2 rounded-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Company Finance & Hardware
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN FULL-VIEW CONTENT STAGE -->
+        <main class="flex-1 bg-[#F2F2F2] text-black overflow-y-auto relative">
+
+            <!-- ===============================================================
+                 PANEL 1: PROJECT DESCRIPTION (STRUCTURED LIKE PICTURE 1)
+                 =============================================================== -->
+            <section id="view-description" class="view-panel p-4 sm:p-6 max-w-[1440px] mx-auto space-y-6">
+                
+                <!-- Top Action Strip -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-neutral-300 px-4 py-3 shadow-xs">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-500">TELEMETRY ENTERPRISE CHARTER // MODULE 01</span>
+                        <h2 id="charterBannerTitle" class="text-lg font-extrabold text-black tracking-tight">Project Specification Sheet</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] text-neutral-500 hidden sm:inline">Click any cell below to edit — auto-saved to project</span>
+                        <button onclick="deleteActiveProject()" class="border border-neutral-300 hover:border-black hover:bg-black hover:text-white text-neutral-700 text-xs px-3 py-1.5 transition-colors cursor-pointer">
+                            Archive Project
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SECTION A: GENERAL PROJECT INFORMATION (Exact Grid Structure of Picture 1) -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase flex items-center justify-between">
+                        <span>GENERAL PROJECT INFORMATION</span>
+                        <span id="charterProjectIdTag" class="font-mono-code text-[11px] text-neutral-300">ID: PRJ-01</span>
+                    </div>
+
+                    <!-- Row 1: Project Name (50%) | Project Manager (25%) | Project Sponsor (25%) -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 border-b border-neutral-300">
+                        <div class="md:col-span-6 border-b md:border-b-0 md:border-r border-neutral-300">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">PROJECT NAME</div>
+                            <input type="text" data-charter="name" oninput="updateCharterField('name', this.value)" class="bw-input-sheet font-semibold" />
+                        </div>
+                        <div class="md:col-span-3 border-b md:border-b-0 md:border-r border-neutral-300 bg-neutral-100">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">PROJECT MANAGER</div>
+                            <input type="text" data-charter="manager" oninput="updateCharterField('manager', this.value)" class="bw-input-sheet" />
+                        </div>
+                        <div class="md:col-span-3 bg-neutral-100">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">PROJECT SPONSOR</div>
+                            <input type="text" data-charter="sponsor" oninput="updateCharterField('sponsor', this.value)" class="bw-input-sheet" />
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Email (40%) | Phone (20%) | Organizational Unit(s) (40%) -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 border-b border-neutral-300">
+                        <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-neutral-300">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">EMAIL</div>
+                            <input type="text" data-charter="email" oninput="updateCharterField('email', this.value)" class="bw-input-sheet" />
+                        </div>
+                        <div class="md:col-span-2 border-b md:border-b-0 md:border-r border-neutral-300">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">PHONE</div>
+                            <input type="text" data-charter="phone" oninput="updateCharterField('phone', this.value)" class="bw-input-sheet" />
+                        </div>
+                        <div class="md:col-span-5 bg-neutral-100">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">ORGANIZATIONAL UNIT(S)</div>
+                            <input type="text" data-charter="orgUnits" oninput="updateCharterField('orgUnits', this.value)" class="bw-input-sheet" />
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Green Belts / Lead Engineers Assigned (50%) | Expected Start Date (25%) | Expected Completion Date (25%) -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 border-b border-neutral-300">
+                        <div class="md:col-span-6 border-b md:border-b-0 md:border-r border-neutral-300">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">GREEN BELTS / FIELD ENGINEERS ASSIGNED</div>
+                            <input type="text" data-charter="greenBelts" oninput="updateCharterField('greenBelts', this.value)" class="bw-input-sheet" />
+                        </div>
+                        <div class="md:col-span-3 border-b md:border-b-0 md:border-r border-neutral-300 bg-neutral-100">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">EXPECTED START DATE</div>
+                            <input type="date" data-charter="startDate" oninput="updateCharterField('startDate', this.value)" class="bw-input-sheet" />
+                        </div>
+                        <div class="md:col-span-3 bg-neutral-100">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">EXPECTED COMPLETION DATE</div>
+                            <input type="date" data-charter="endDate" oninput="updateCharterField('endDate', this.value)" class="bw-input-sheet" />
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Black Belts / Architects Assigned (50%) | Expected Savings (25%) | Estimated Costs (25%) -->
+                    <div class="grid grid-cols-1 md:grid-cols-12">
+                        <div class="md:col-span-6 border-b md:border-b-0 md:border-r border-neutral-300">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600">BLACK BELTS / SYSTEMS ARCHITECTS ASSIGNED</div>
+                            <input type="text" data-charter="blackBelts" oninput="updateCharterField('blackBelts', this.value)" class="bw-input-sheet" />
+                        </div>
+                        <div class="md:col-span-3 border-b md:border-b-0 md:border-r border-neutral-300 bg-neutral-100">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600 text-center">EXPECTED SAVINGS (SMME / OPS)</div>
+                            <input type="text" data-charter="expectedSavings" oninput="updateCharterField('expectedSavings', this.value)" class="bw-input-sheet text-center font-bold font-mono-code" />
+                        </div>
+                        <div class="md:col-span-3 bg-neutral-100">
+                            <div class="px-2.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-600 text-center">ESTIMATED COSTS (AUTO-SYNCED)</div>
+                            <div id="charterEstimatedCostsDisplay" class="px-2 py-1.5 text-center text-sm font-bold font-mono-code text-black">R 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION B: PROJECT OVERVIEW (Left Label Column + Right Content Column matching Picture 1) -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase">
+                        PROJECT OVERVIEW
+                    </div>
+
+                    <div class="divide-y divide-neutral-300">
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-900 text-white px-4 py-4 text-xs font-bold uppercase tracking-wider flex items-center">
+                                PROBLEM OR ISSUE
+                            </div>
+                            <div class="md:col-span-9 p-2">
+                                <textarea rows="2" data-charter="problem" oninput="updateCharterField('problem', this.value)" class="bw-input-sheet resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-800 text-white px-4 py-4 text-xs font-bold uppercase tracking-wider flex items-center">
+                                PURPOSE OF PROJECT
+                            </div>
+                            <div class="md:col-span-9 p-2">
+                                <textarea rows="2" data-charter="purpose" oninput="updateCharterField('purpose', this.value)" class="bw-input-sheet resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-900 text-white px-4 py-4 text-xs font-bold uppercase tracking-wider flex items-center">
+                                BUSINESS CASE
+                            </div>
+                            <div class="md:col-span-9 p-2">
+                                <textarea rows="2" data-charter="businessCase" oninput="updateCharterField('businessCase', this.value)" class="bw-input-sheet resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-800 text-white px-4 py-4 text-xs font-bold uppercase tracking-wider flex items-center">
+                                GOALS / METRICS
+                            </div>
+                            <div class="md:col-span-9 p-2">
+                                <textarea rows="2" data-charter="goals" oninput="updateCharterField('goals', this.value)" class="bw-input-sheet resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-900 text-white px-4 py-4 text-xs font-bold uppercase tracking-wider flex items-center">
+                                EXPECTED DELIVERABLES
+                            </div>
+                            <div class="md:col-span-9 p-2">
+                                <textarea rows="2" data-charter="deliverables" oninput="updateCharterField('deliverables', this.value)" class="bw-input-sheet resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION C: PROJECT SCOPE (Matching Picture 1) -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase">
+                        PROJECT SCOPE
+                    </div>
+                    <div class="divide-y divide-neutral-300">
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-200 text-black border-r border-neutral-300 px-4 py-4 text-xs font-extrabold uppercase tracking-wider flex items-center">
+                                WITHIN SCOPE
+                            </div>
+                            <div class="md:col-span-9 p-2">
+                                <textarea rows="2" data-charter="withinScope" oninput="updateCharterField('withinScope', this.value)" class="bw-input-sheet resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-100 text-black border-r border-neutral-300 px-4 py-4 text-xs font-extrabold uppercase tracking-wider flex items-center">
+                                OUTSIDE OF SCOPE
+                            </div>
+                            <div class="md:col-span-9 p-2">
+                                <textarea rows="2" data-charter="outsideScope" oninput="updateCharterField('outsideScope', this.value)" class="bw-input-sheet resize-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 PANEL 2: COLLABORATIVE DATA FLOW DIAGRAM (DFD)
+                 =============================================================== -->
+            <section id="view-dataflow" class="view-panel hidden h-full flex flex-col">
+                <!-- Toolbar -->
+                <div class="bg-white border-b border-neutral-300 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-500">SYSTEM & DATA ARCHITECTURE // MODULE 02</span>
+                        <h2 id="dfdProjectTitle" class="text-sm font-extrabold text-black">Collaborative Data Flow Diagram</h2>
+                    </div>
+
+                    <!-- Add Node Form -->
+                    <form onsubmit="handleAddDfdNode(event)" class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="dfdNodeTitleInput" required placeholder="New Node (e.g. Offline SQLite POS)"
+                            class="border border-neutral-300 focus:border-black px-2.5 py-1.5 text-xs bg-white text-black w-48 sm:w-56" />
+                        <select id="dfdNodeTypeInput" class="border border-neutral-300 focus:border-black px-2 py-1.5 text-xs bg-white text-black">
+                            <option value="HARDWARE / EDGE">Hardware / Edge</option>
+                            <option value="CLIENT APP">Client App</option>
+                            <option value="API / GATEWAY">API / Gateway</option>
+                            <option value="DATABASE">Database / Store</option>
+                            <option value="EXTERNAL / SMME">External / SMME</option>
+                        </select>
+                        <button type="submit" class="bg-black text-white hover:bg-neutral-800 text-xs font-semibold px-3 py-1.5 cursor-pointer">
+                            + Add Flow Node
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Split Canvas + Collaborative Architecture Notes -->
+                <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+                    <!-- Left 8 Cols: Interactive Data Flow Pipeline Visualizer -->
+                    <div class="flex-1 dfd-canvas-grid p-6 overflow-auto relative">
+                        <div class="max-w-4xl mx-auto space-y-4">
+                            <div class="flex items-center justify-between bg-white border border-neutral-300 px-3 py-2 text-xs">
+                                <span class="font-semibold text-neutral-700">Click any node to inspect payload protocol or reorder pipeline stages.</span>
+                                <span id="dfdNodeCounter" class="font-mono-code font-bold text-black">0 NODES</span>
+                            </div>
+
+                            <!-- Interactive Node Flow Pipeline -->
+                            <div id="dfdNodesContainer" class="flex flex-col items-center space-y-2 py-4">
+                                <!-- Nodes and directional SVG connectors rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar: Selected Node Payload Inspector & Team Flow Notes -->
+                    <div class="w-full lg:w-96 bg-white border-t lg:border-t-0 lg:border-l border-neutral-300 flex flex-col shrink-0">
+                        <!-- Node Payload Editor -->
+                        <div class="p-4 border-b border-neutral-300 bg-neutral-50">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">SELECTED NODE SPECIFICATION</div>
+                            <div id="dfdInspectorContent" class="space-y-2 text-xs">
+                                <p class="text-neutral-500">Select a node in the diagram to inspect or edit its data schema & protocol.</p>
+                            </div>
+                        </div>
+
+                        <!-- Collaborative Architecture Discussion -->
+                        <div class="px-4 py-2 bg-black text-white text-[11px] font-bold uppercase tracking-wider flex items-center justify-between">
+                            <span>TEAM FLOW ANNOTATIONS</span>
+                            <span class="text-neutral-400 font-normal">LIVE SYNC</span>
+                        </div>
+                        <div id="dfdCommentsList" class="flex-1 p-3 overflow-y-auto space-y-2.5 text-xs bg-white">
+                            <!-- Collaborative notes -->
+                        </div>
+                        <form onsubmit="handleAddDfdComment(event)" class="p-3 border-t border-neutral-300 bg-neutral-50 flex gap-2">
+                            <input type="text" id="dfdCommentInput" required placeholder="Add architecture note..."
+                                class="flex-1 border border-neutral-300 focus:border-black px-2.5 py-1.5 text-xs bg-white text-black" />
+                            <button type="submit" class="bg-black text-white text-xs font-semibold px-3 py-1.5 cursor-pointer">Post</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 PANEL 3: TASK PROCESS, GANTT CHART & COSTS (PICTURE 2 + ACCOUNTING)
+                 =============================================================== -->
+            <section id="view-tasks" class="view-panel hidden p-4 sm:p-6 max-w-[1440px] mx-auto space-y-6">
+                
+                <!-- Top Company Accounting & Hardware Spec Banner -->
+                <div class="bg-black text-white p-4 border border-neutral-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">TELEMETRY COMPANY FINANCIALS & HARDWARE SPEC</div>
+                        <h3 class="text-base font-bold mt-0.5">Company Accounting Provisions & Project Cost Schedule</h3>
+                        <p class="text-xs text-neutral-400 mt-0.5">Includes Business Operations, Marketing & Promotion, Savings Reserves, Donations/CSI, and Custom POS Hardware.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="border border-neutral-700 bg-neutral-950 px-3 py-2">
+                            <div class="text-[9px] uppercase text-neutral-400">Standard Hardware Spec</div>
+                            <div class="text-xs font-mono-code font-semibold">KasiPOS-X2 // ARM64 • 4GB • 58mm Thermal • 4G</div>
+                        </div>
+                        <button onclick="openCompanyLedgerModal()" class="btn-white text-xs px-3.5 py-2.5 rounded-sm cursor-pointer">
+                            Open Full Company Accounting & Hardware
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PART A: TENTATIVE SCHEDULE (PICTURE 2 TOP TABLE) + INTERACTIVE GANTT CHART -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase flex flex-wrap items-center justify-between gap-2">
+                        <span>TENTATIVE SCHEDULE & TEAM WORKFLOW PROGRESS</span>
+                        <button onclick="addScheduleMilestone()" class="bg-white text-black text-[11px] font-bold px-2.5 py-1 hover:bg-neutral-200 cursor-pointer">
+                            + Add Milestone / Task
+                        </button>
+                    </div>
+
+                    <!-- Structured Milestone Table matching Picture 2 -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-neutral-200 text-black border-b border-neutral-400 text-[11px] font-extrabold uppercase tracking-wider">
+                                    <th class="p-2.5 border-r border-neutral-300 w-[34%]">KEY MILESTONE / TEAM TASK</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[18%]">ASSIGNED OWNER</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[13%]">START</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[13%]">FINISH</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[16%]">PROGRESS</th>
+                                    <th class="p-2.5 text-center w-[6%]">DEL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleTableBody" class="divide-y divide-neutral-300">
+                                <!-- Dynamic Milestone Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- VISUAL GANTT CHART TIMELINE -->
+                    <div class="border-t border-neutral-400 p-4 bg-neutral-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-black">INTERACTIVE GANTT EXECUTION TIMELINE</span>
+                            <span id="ganttRangeLabel" class="text-[11px] font-mono-code text-neutral-600">PROJECT TIMELINE</span>
+                        </div>
+                        <div id="ganttChartContainer" class="space-y-2.5 overflow-x-auto">
+                            <!-- Horizontal Monochrome Gantt Bars rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART B: RESOURCES (PICTURE 2 MIDDLE SECTION) -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase">
+                        RESOURCES
+                    </div>
+                    <div class="divide-y divide-neutral-300">
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-200 text-black border-r border-neutral-300 px-4 py-3 text-xs font-extrabold uppercase tracking-wider flex items-center">
+                                PROJECT TEAM
+                            </div>
+                            <div class="md:col-span-9 p-1.5">
+                                <input type="text" data-resource="team" oninput="updateResourceField('team', this.value)" class="bw-input-sheet" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-100 text-black border-r border-neutral-300 px-4 py-3 text-xs font-extrabold uppercase tracking-wider flex items-center">
+                                SUPPORT RESOURCES
+                            </div>
+                            <div class="md:col-span-9 p-1.5">
+                                <input type="text" data-resource="support" oninput="updateResourceField('support', this.value)" class="bw-input-sheet" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-3 bg-neutral-200 text-black border-r border-neutral-300 px-4 py-3 text-xs font-extrabold uppercase tracking-wider flex items-center">
+                                SPECIAL NEEDS
+                            </div>
+                            <div class="md:col-span-9 p-1.5">
+                                <input type="text" data-resource="specialNeeds" oninput="updateResourceField('specialNeeds', this.value)" class="bw-input-sheet" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PART C: COSTS & ACCOUNTING CHARGES (PICTURE 2 BOTTOM TABLE + MARKETING/SAVINGS/DONATIONS) -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase flex flex-wrap items-center justify-between gap-2">
+                        <span>COSTS & PROJECT ACCOUNTING CHARGES (LABOR, HARDWARE, MARKETING, SAVINGS, DONATIONS)</span>
+                        <button onclick="addCostRow()" class="bg-white text-black text-[11px] font-bold px-2.5 py-1 hover:bg-neutral-200 cursor-pointer">
+                            + Add Charge Line
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-neutral-200 text-black border-b border-neutral-400 text-[11px] font-extrabold uppercase tracking-wider">
+                                    <th class="p-2.5 border-r border-neutral-300 w-[22%]">COST TYPE / CHARGE</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[34%]">VENDOR / LABOR NAMES / DETAILS</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[14%] text-right">RATE (ZAR)</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[10%] text-center">QTY</th>
+                                    <th class="p-2.5 border-r border-neutral-300 w-[15%] text-right">AMOUNT</th>
+                                    <th class="p-2.5 text-center w-[5%]">DEL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="costsTableBody" class="divide-y divide-neutral-300">
+                                <!-- Dynamic Cost Lines matching Picture 2 -->
+                            </tbody>
+                            <tfoot>
+                                <tr class="border-t-2 border-black bg-neutral-100 font-extrabold">
+                                    <td colspan="4" class="p-3 text-right uppercase tracking-wider text-xs">TOTAL PROJECT COSTS & CHARGES</td>
+                                    <td id="costsTotalCell" class="p-3 text-right font-mono-code text-sm bg-black text-white">R 0.00</td>
+                                    <td class="bg-neutral-200"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 PANEL 4: BLOCKERS & TEAM UPDATES + TASK GANTT EXECUTION
+                 =============================================================== -->
+            <section id="view-updates" class="view-panel hidden p-4 sm:p-6 max-w-[1440px] mx-auto space-y-6">
+                
+                <!-- Header -->
+                <div class="bg-white border border-neutral-300 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-500">EXECUTION MONITOR & BOTTLENECK LOG // MODULE 04</span>
+                        <h2 class="text-lg font-extrabold text-black">Task Progress & Time-Stamped Team Blocker Updates</h2>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-mono-code">
+                        <span id="updatesOpenBlockersBadge" class="px-2.5 py-1 bg-black text-white font-bold">0 ACTIVE BLOCKERS</span>
+                        <span id="updatesResolvedBadge" class="px-2.5 py-1 border border-neutral-400 text-neutral-700">0 RESOLVED</span>
+                    </div>
+                </div>
+
+                <!-- Top Half: Full Interactive Task & Gantt Execution Board -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase flex items-center justify-between">
+                        <span>ACTIVE TASK EXECUTION & GANTT STATUS</span>
+                        <span class="text-[10px] text-neutral-400 font-normal">Adjust sliders to update team progress in real time</span>
+                    </div>
+                    <div id="updatesGanttOverview" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-neutral-50">
+                        <!-- Interactive Task Cards with Sliders -->
+                    </div>
+                </div>
+
+                <!-- Bottom Half: Time-Stamped Line-by-Line Team Blocker & Communication Feed -->
+                <div class="bg-white border border-neutral-400 shadow-xs">
+                    <div class="px-3 py-2 bg-black text-white text-xs font-bold tracking-[0.14em] uppercase flex items-center justify-between">
+                        <span>CHRONOLOGICAL TEAM COMMUNICATION // ISSUES SLOWING OR STOPPING TASKS</span>
+                        <span class="text-[10px] text-neutral-400 font-mono-code">SYNCED WITH BOTTOM BAR</span>
+                    </div>
+
+                    <!-- Post New Blocker / Issue Update Form -->
+                    <form onsubmit="handlePostUpdate(event)" class="p-4 bg-neutral-100 border-b border-neutral-300 grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-3">
+                            <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">AFFECTED TASK / MILESTONE</label>
+                            <select id="updateTaskSelect" class="w-full border border-neutral-300 bg-white text-black text-xs p-2 focus:border-black">
+                                <!-- Populated with current project tasks -->
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">IMPACT STATUS</label>
+                            <select id="updateSeveritySelect" class="w-full border border-neutral-300 bg-white text-black text-xs p-2 font-semibold focus:border-black">
+                                <option value="BLOCKED">STOPPED / BLOCKED</option>
+                                <option value="SLOWDOWN">SLOWDOWN / DELAY</option>
+                                <option value="UPDATE">PROGRESS UPDATE</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-5">
+                            <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">ISSUE DESCRIPTION / TEAM MESSAGE</label>
+                            <input type="text" id="updateMessageInput" required placeholder="Describe what slowed down or stopped the task..."
+                                class="w-full border border-neutral-300 bg-white text-black text-xs p-2 focus:border-black" />
+                        </div>
+                        <div class="md:col-span-2 flex items-end">
+                            <button type="submit" class="w-full bg-black text-white hover:bg-neutral-800 text-xs font-bold py-2 px-3 cursor-pointer">
+                                Log Time Entry
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Line-by-Line Time-Based Log -->
+                    <div id="timeUpdatesLogContainer" class="divide-y divide-neutral-200 max-h-[380px] overflow-y-auto font-mono-code text-xs">
+                        <!-- Rendered line by line -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 PANEL 5: LIVE CODE & REAL-TIME INTERFACE PREVIEW STUDIO
+                 =============================================================== -->
+            <section id="view-code" class="view-panel hidden h-full flex flex-col">
+                <!-- Studio Toolbar -->
+                <div class="bg-white border-b border-neutral-300 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-500">PROTOTYPE SANDBOX // MODULE 05</span>
+                        <h2 id="codeStudioProjectTitle" class="text-sm font-extrabold text-black">Live Code & Real-Time Interface Draft</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] text-neutral-500 hidden sm:inline">Edit code on left — updates interface on right immediately</span>
+                        <button onclick="resetProjectCode()" class="border border-neutral-300 hover:border-black text-xs px-2.5 py-1.5 bg-white text-black cursor-pointer">
+                            Reset Draft
+                        </button>
+                        <button onclick="renderLivePreview()" class="bg-black text-white text-xs font-semibold px-3 py-1.5 cursor-pointer">
+                            Refresh Preview
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Split Pane: Left Code Editor | Right Live Real-Time Rendered Interface -->
+                <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 min-h-0 overflow-hidden">
+                    <!-- Left: Source Code Editor -->
+                    <div class="flex flex-col bg-[#0A0A0A] border-b lg:border-b-0 lg:border-r border-neutral-800 min-h-[260px]">
+                        <div class="px-3 py-1.5 bg-black border-b border-neutral-800 flex items-center justify-between text-[11px] text-neutral-400 font-mono-code">
+                            <span>DRAFT_INTERFACE.HTML</span>
+                            <span>AUTO-COMPILING</span>
+                        </div>
+                        <textarea id="projectCodeEditor" oninput="handleCodeEdit(this.value)" spellcheck="false"
+                            class="flex-1 w-full bg-[#0A0A0A] text-neutral-100 font-mono-code text-xs p-4 leading-relaxed resize-none focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Right: Real-Time Interface Preview -->
+                    <div class="flex flex-col bg-neutral-200 min-h-[260px]">
+                        <div class="px-3 py-1.5 bg-white border-b border-neutral-300 flex items-center justify-between text-[11px] text-neutral-600 font-mono-code">
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-black"></span> REAL-TIME DRAFT INTERFACE PREVIEW
+                            </span>
+                            <span>INTERACTIVE SANDBOX</span>
+                        </div>
+                        <div class="flex-1 p-3 overflow-hidden">
+                            <iframe id="livePreviewIframe" title="Live Project Draft Preview"
+                                class="w-full h-full bg-white border border-neutral-400 shadow-sm"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         3. BOTTOM BAR: LIVE TELEMETRY STATUS & TIME-BASED TEAM UPDATE FEED
+         ===================================================================== -->
+    <footer class="h-12 bg-black border-t border-neutral-800 px-4 flex items-center justify-between gap-4 shrink-0 z-30 text-xs">
+        <!-- Left: Active Project Indicator & Latest Time-Based Line Feed -->
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+            <button onclick="switchView('updates')" class="bg-white text-black font-bold text-[10px] uppercase tracking-wider px-2 py-1 rounded-sm shrink-0 cursor-pointer hover:bg-neutral-200">
+                LIVE UPDATES
+            </button>
+            <div id="bottomLatestUpdate" onclick="switchView('updates')" class="font-mono-code text-xs text-neutral-200 truncate cursor-pointer hover:text-white">
+                [00:00] System initialized. Ready for team updates.
+            </div>
+        </div>
+
+        <!-- Right: Quick Time-Stamped Update Input & System Clock -->
+        <div class="flex items-center gap-2 shrink-0">
+            <form onsubmit="handleQuickBottomPost(event)" class="hidden md:flex items-center gap-1.5">
+                <input type="text" id="quickBottomInput" placeholder="Post quick blocker/update..."
+                    class="bw-input-dark text-xs px-2.5 py-1 rounded-sm w-60" />
+                <button type="submit" class="btn-outline-white text-[11px] px-2.5 py-1 rounded-sm cursor-pointer">
+                    Send
+                </button>
+            </form>
+            <span id="bottomClock" class="font-mono-code text-[11px] text-neutral-400 pl-2 border-l border-neutral-800">00:00:00</span>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: ONBOARD NEW PROJECT
+         ===================================================================== -->
+    <div id="onboardModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="bg-white text-black border-2 border-black w-full max-w-xl shadow-2xl overflow-hidden">
+            <div class="bg-black text-white px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-[0.16em]">ONBOARD NEW TELEMETRY PROJECT</span>
+                <button onclick="closeOnboardModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleOnboardProject(event)" class="p-5 space-y-3.5 text-xs">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">PROJECT NAME</label>
+                    <input type="text" id="newProjName" required placeholder="e.g. KasiFleet - Local Delivery & Cold-Chain Tracker"
+                        class="w-full border border-neutral-400 p-2.5 focus:border-black focus:outline-none" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">PROJECT MANAGER</label>
+                        <input type="text" id="newProjManager" required value="Thabo Mokoena"
+                            class="w-full border border-neutral-400 p-2.5 focus:border-black focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">PROJECT SPONSOR</label>
+                        <input type="text" id="newProjSponsor" required value="Telemetry LED Ventures"
+                            class="w-full border border-neutral-400 p-2.5 focus:border-black focus:outline-none" />
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">EXPECTED START DATE</label>
+                        <input type="date" id="newProjStart" required value="2026-12-10"
+                            class="w-full border border-neutral-400 p-2.5 focus:border-black focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">EXPECTED COMPLETION DATE</label>
+                        <input type="date" id="newProjEnd" required value="2027-04-30"
+                            class="w-full border border-neutral-400 p-2.5 focus:border-black focus:outline-none" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">PROBLEM OR ISSUE (SMME / LOCAL ECONOMIC CHALLENGE)</label>
+                    <textarea id="newProjProblem" rows="2" required placeholder="Describe the local business or hardware problem being solved..."
+                        class="w-full border border-neutral-400 p-2.5 focus:border-black focus:outline-none"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-neutral-200">
+                    <button type="button" onclick="closeOnboardModal()" class="border border-neutral-400 px-4 py-2 font-semibold cursor-pointer">Cancel</button>
+                    <button type="submit" class="bg-black text-white px-4 py-2 font-bold cursor-pointer">Create & Load Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: COMPANY ACCOUNTING, MARKETING, SAVINGS, DONATIONS & HARDWARE
+         ===================================================================== -->
+    <div id="companyLedgerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="bg-white text-black border-2 border-black w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-black text-white px-4 py-3 flex items-center justify-between shrink-0">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-[0.16em]">TELEMETRY // COMPANY-WIDE ACCOUNTING & HARDWARE INVENTORY</span>
+                </div>
+                <button onclick="closeCompanyLedgerModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-6 text-xs">
+                <!-- Company Accounting Buckets -->
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider border-b border-black pb-1.5 mb-3">
+                        COMPANY FINANCIAL PROVISIONS & ACCOUNTING LEDGER (ALL PROJECTS)
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="companyAccountingBuckets">
+                        <!-- Dynamically calculated across company + projects -->
+                    </div>
+                </div>
+
+                <!-- Add Company-Level Accounting Entry -->
+                <form onsubmit="handleAddCompanyEntry(event)" class="bg-neutral-100 border border-neutral-300 p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div class="sm:col-span-3">
+                        <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">ACCOUNTING PROVISION</label>
+                        <select id="compAcctCategory" class="w-full border border-neutral-400 bg-white p-2">
+                            <option value="Business Activity">Business Activity / Ops</option>
+                            <option value="Marketing & Promotion">Marketing & Promotion</option>
+                            <option value="Company Savings">Company Savings Reserve</option>
+                            <option value="Donations & CSI">Donations / Local CSI</option>
+                            <option value="Hardware Inventory">POS Hardware Inventory</option>
+                            <option value="Capital Inflow">Client Revenue / Capital (+)</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-5">
+                        <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">DESCRIPTION</label>
+                        <input type="text" id="compAcctDesc" required placeholder="e.g. Township SMME Radio & Flyer Marketing Campaign"
+                            class="w-full border border-neutral-400 bg-white p-2" />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">AMOUNT (ZAR)</label>
+                        <input type="number" id="compAcctAmount" required min="1" placeholder="15000"
+                            class="w-full border border-neutral-400 bg-white p-2" />
+                    </div>
+                    <div class="sm:col-span-2 flex items-end">
+                        <button type="submit" class="w-full bg-black text-white font-bold py-2 px-3 cursor-pointer">Record</button>
+                    </div>
+                </form>
+
+                <!-- Hardware Specifications Catalog -->
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider border-b border-black pb-1.5 mb-3">
+                        TELEMETRY PROPRIETARY HARDWARE SPECIFICATIONS (SMME DEPLOYMENT UNITS)
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="border border-neutral-300 p-3 bg-neutral-50">
+                            <div class="flex justify-between font-bold text-black mb-1">
+                                <span>MODEL: KasiPOS Terminal X2</span>
+                                <span class="font-mono-code">UNIT COST: R 3,450</span>
+                            </div>
+                            <ul class="text-[11px] text-neutral-700 space-y-1 list-disc pl-4">
+                                <li>Processor & RAM: Quad-Core ARM Cortex-A55 @ 2.0GHz, 4GB LPDDR4</li>
+                                <li>Storage & Offline Mode: 64GB eMMC + Local SQLite Auto-Sync Engine</li>
+                                <li>Built-in Peripherals: 58mm High-Speed Thermal Printer + 2D Barcode Scanner</li>
+                                <li>Connectivity & Power: Dual-SIM 4G LTE, Wi-Fi, 6000mAh Li-Ion (14h Load-Shedding Backup)</li>
+                            </ul>
+                        </div>
+                        <div class="border border-neutral-300 p-3 bg-neutral-50">
+                            <div class="flex justify-between font-bold text-black mb-1">
+                                <span>MODEL: Telemetry EdgeBeacon & Stock Tag</span>
+                                <span class="font-mono-code">UNIT COST: R 890</span>
+                            </div>
+                            <ul class="text-[11px] text-neutral-700 space-y-1 list-disc pl-4">
+                                <li>Function: Shelf stock-depletion counter & mechanic workshop bay sensor</li>
+                                <li>Connectivity: LoRaWAN + BLE 5.2 Mesh (500m township block range)</li>
+                                <li>Enclosure: IP65 Dust & Grease Resistant Industrial ABS Casing</li>
+                                <li>Power: 3-Year Replaceable Li-SOCl2 Industrial Cell</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company General Ledger History -->
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider border-b border-black pb-1.5 mb-2">
+                        RECENT COMPANY ACCOUNTING ENTRIES
+                    </h4>
+                    <div id="companyLedgerList" class="divide-y divide-neutral-200 border border-neutral-300 max-h-44 overflow-y-auto">
+                        <!-- Entries -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: TEAM VIDEO CALL & COLLABORATION BRIDGE
+         ===================================================================== -->
+    <div id="videoModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+        <div class="bg-black text-white border border-neutral-700 w-full max-w-3xl shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-neutral-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white animate-bw-pulse"></span>
+                    <span class="text-xs font-extrabold uppercase tracking-widest">TELEMETRY LIVE VIDEO & SCREEN BRIDGE</span>
+                </div>
+                <button onclick="closeVideoModal()" class="text-neutral-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="aspect-video bg-neutral-950 border border-neutral-800 relative flex items-center justify-center overflow-hidden">
+                    <video id="modalLocalVideo" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+                    <div id="modalLocalPlaceholder" class="text-center">
+                        <div class="w-12 h-12 rounded-full border border-white mx-auto flex items-center justify-center mb-2">
+                            <i data-lucide="user" class="w-6 h-6"></i>
+                        </div>
+                        <div class="text-xs font-bold">You (Local Node)</div>
+                        <div class="text-[10px] text-neutral-400">Click "Enable Camera" below</div>
+                    </div>
+                    <span class="absolute bottom-2 left-2 bg-black/80 px-2 py-0.5 text-[10px] font-mono-code border border-neutral-700">LOCAL</span>
+                </div>
+                <div class="aspect-video bg-neutral-950 border border-neutral-800 relative flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="w-12 h-12 rounded-full border border-neutral-500 mx-auto flex items-center justify-center mb-2">
+                            <i data-lucide="cpu" class="w-6 h-6 text-neutral-300"></i>
+                        </div>
+                        <div class="text-xs font-bold">Lerato K. — Hardware Lab</div>
+                        <div class="text-[10px] text-neutral-400">Audio & Telemetry Connected</div>
+                    </div>
+                    <span class="absolute bottom-2 left-2 bg-black/80 px-2 py-0.5 text-[10px] font-mono-code border border-neutral-700">NODE-02</span>
+                </div>
+            </div>
+            <div class="px-4 py-3 border-t border-neutral-800 flex flex-wrap items-center justify-center gap-3 bg-neutral-950">
+                <button onclick="startLocalCamera()" class="btn-white text-xs px-3.5 py-2 rounded-sm cursor-pointer">Enable Camera</button>
+                <button onclick="closeVideoModal()" class="btn-outline-white text-xs px-3.5 py-2 rounded-sm cursor-pointer">Minimize to Workspace</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // TELEMETRY ACCS // DATA STORE & DEFAULT PROJECTS
+        // =========================================================================
+        const STORAGE_KEY = 'telemetry_accs_bw_v2';
+
+        const DEFAULT_STATE = {
+            activeProjectId: 'PRJ-01',
+            activeView: 'description',
+            activeUser: 'Thabo M. (Systems Lead)',
+            companyLedger: [
+                { id: 'CL-1', category: 'Capital Inflow', desc: 'Seed Operational Treasury & SMME Hardware Float', amount: 350000, date: '2026-11-01' },
+                { id: 'CL-2', category: 'Marketing & Promotion', desc: 'Township SMME Roadshow, Radio Spots & Demo Booths', amount: 24500, date: '2026-11-14' },
+                { id: 'CL-3', category: 'Company Savings', desc: 'Q4 Hardware Component Reserve Allocation', amount: 65000, date: '2026-11-20' },
+                { id: 'CL-4', category: 'Donations & CSI', desc: 'Youth Coding & POS Repair Workshop Sponsorship', amount: 12000, date: '2026-11-28' },
+                { id: 'CL-5', category: 'Business Activity', desc: 'Bellville Assembly Lab Lease & Cloud Infrastructure', amount: 18500, date: '2026-12-02' }
+            ],
+            projects: [
+                {
+                    id: 'PRJ-01',
+                    charter: {
+                        name: 'KasiPOS v2.4 — SMME Retail & Stock Terminal',
+                        manager: 'Thabo Mokoena',
+                        sponsor: 'Telemetry Local Economic Development',
+                        email: 'thabo@telemetry-led.co.za',
+                        phone: '+27 21 555 0148',
+                        orgUnits: 'Software Engineering, Hardware Assembly, SMME Field Ops',
+                        greenBelts: 'Sipho Ndlovu, Lerato Khumalo',
+                        blackBelts: 'Thabo Mokoena, Amina Daniels',
+                        startDate: '2026-10-01',
+                        endDate: '2027-02-28',
+                        expectedSavings: 'R 420,000 / yr',
+                        problem: 'Local spaza shops, butcheries, and small retailers lose up to 22% of monthly margin due to manual paper stock-taking, unrecorded spoilage, and load-shedding POS downtime.',
+                        purpose: 'Deliver an affordable, battery-backed custom POS hardware terminal paired with offline-first stock management software tailored specifically for SMMEs.',
+                        businessCase: 'Deploying 150 KasiPOS terminals generates recurring SaaS licensing revenue while cutting SMME inventory shrinkage by 35% within 90 days.',
+                        goals: '1) 99.9% offline transaction capture; 2) Automated WhatsApp/SMS low-stock reorder alerts; 3) Sub-3-second barcode checkout speed.',
+                        deliverables: '150 assembled KasiPOS X2 terminals, Android/Linux POS APK, Cloud Merchant Stock Dashboard, and SMME Owner Training Kit.',
+                        withinScope: 'POS touch application, offline SQLite sync engine, 58mm thermal receipt printing, stock depletion alerts, and field installation.',
+                        outsideScope: 'Consumer bank card acquiring licenses (handled via partner gateway) and third-party wholesale delivery trucking.'
+                    },
+                    dfd: {
+                        selectedNodeId: 'N-1',
+                        nodes: [
+                            { id: 'N-1', title: 'KasiPOS X2 Terminal', type: 'HARDWARE / EDGE', protocol: 'Local SQLite + Barcode HID', payload: '{ sku_id, qty_sold, zar_total, timestamp }' },
+                            { id: 'N-2', title: 'Offline Store-and-Forward Queue', type: 'CLIENT APP', protocol: 'Encrypted JSON Batch Sync', payload: '{ batch_id, merchant_id, transactions[] }' },
+                            { id: 'N-3', title: 'Telemetry Sync Gateway API', type: 'API / GATEWAY', protocol: 'HTTPS REST / TLS 1.3', payload: '{ auth_token, stock_delta_matrix }' },
+                            { id: 'N-4', title: 'SMME Stock & Reorder Engine', type: 'DATABASE', protocol: 'PostgreSQL + SMS/WhatsApp Hook', payload: '{ low_stock_alert, supplier_quote }' }
+                        ],
+                        comments: [
+                            { id: 'C-1', author: 'Lerato K.', time: '09:15', text: 'Confirmed 58mm thermal printer buffer handles 40-item receipts without dropping bytes.' },
+                            { id: 'C-2', author: 'Thabo M.', time: '10:40', text: 'Added exponential backoff to Node N-2 so intermittent 4G towers never duplicate sales.' }
+                        ]
+                    },
+                    schedule: [
+                        { id: 'MS-1', title: 'Hardware PCB & Thermal Printer Enclosure Assembly', owner: 'Lerato K.', start: '2026-10-05', finish: '2026-11-15', progress: 100 },
+                        { id: 'MS-2', title: 'Offline SQLite Stock Ledger & Cashier UI Build', owner: 'Thabo M.', start: '2026-10-20', finish: '2026-12-18', progress: 80 },
+                        { id: 'MS-3', title: 'WhatsApp Low-Stock Alert & Supplier Reorder API', owner: 'Amina D.', start: '2026-11-15', finish: '2027-01-15', progress: 55 },
+                        { id: 'MS-4', title: 'Field Deployment: 35 Pilot SMMEs in Blue Downs', owner: 'Sipho N.', start: '2026-12-10', finish: '2027-02-20', progress: 25 }
+                    ],
+                    resources: {
+                        team: 'Thabo Mokoena (Systems), Lerato Khumalo (Hardware), Sipho Ndlovu (Field Ops), Amina Daniels (UX & Accounting)',
+                        support: 'Bellville Hardware Prototyping Bench, Local Spaza Association Pilot Group, Cloud Staging Cluster',
+                        specialNeeds: 'Batch import of 50x 6000mAh Li-Ion backup batteries and 2D omnidirectional barcode scanners'
+                    },
+                    costs: [
+                        { id: 'CST-1', type: 'Labor', detail: 'Systems & Offline Sync Engineering (Thabo M.)', rate: 650, qty: 80, category: 'Labor' },
+                        { id: 'CST-2', type: 'Labor', detail: 'POS Hardware Assembly & QA Testing (Lerato K.)', rate: 550, qty: 60, category: 'Labor' },
+                        { id: 'CST-3', type: 'Hardware / Supplies', detail: '35x KasiPOS X2 Terminal Kits & Thermal Printers', rate: 3450, qty: 35, category: 'Hardware' },
+                        { id: 'CST-4', type: 'Marketing & Promotion', detail: 'SMME Shop Demo Flyers, Signage & Onboarding Videos', rate: 4500, qty: 2, category: 'Marketing' },
+                        { id: 'CST-5', type: 'Business Activity', detail: 'Field Installation Transport, SIM Data & Merchant Support', rate: 3200, qty: 3, category: 'Operations' },
+                        { id: 'CST-6', type: 'Savings & CSI Donation', detail: 'Hardware Warranty Reserve + 2 Donated Youth Hub Units', rate: 6900, qty: 1, category: 'Savings/CSI' }
+                    ],
+                    updates: [
+                        { id: 'UP-1', time: '2026-12-08 14:20', user: 'Lerato K.', task: 'Hardware PCB & Thermal Printer Enclosure Assembly', severity: 'BLOCKED', text: 'Customs delay on 20 replacement thermal print-heads; pausing batch #2 assembly until Thursday morning.', resolved: false },
+                        { id: 'UP-2', time: '2026-12-08 16:45', user: 'Sipho N.', task: 'Field Deployment: 35 Pilot SMMEs in Blue Downs', severity: 'SLOWDOWN', text: 'Heavy afternoon rain slowed down shop-to-shop Wi-Fi/4G signal testing along Hindle Road; 6 of 10 stores completed.', resolved: false },
+                        { id: 'UP-3', time: '2026-12-07 11:10', user: 'Thabo M.', task: 'Offline SQLite Stock Ledger & Cashier UI Build', severity: 'UPDATE', text: 'Resolved barcode scanner debounce bug on multi-pack beverage SKUs. Checkout latency now 0.4s.', resolved: true }
+                    ],
+                    codeDraft: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: sans-serif; background: #000; color: #fff; margin: 0; padding: 16px; }
+  .header { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .item { background: #141414; border: 1px solid #333; padding: 12px; cursor: pointer; }
+  .item:hover { border-color: #fff; }
+  .cart { margin-top: 16px; background: #fff; color: #000; padding: 12px; font-weight: bold; }
+  button { background: #000; color: #fff; border: none; padding: 8px 14px; cursor: pointer; font-weight: bold; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <strong>KASIPOS v2.4 // SMME STOCK TERMINAL</strong>
+    <span>OFFLINE SYNC: READY</span>
+  </div>
+  <div class="grid">
+    <div class="item" onclick="addSale('White Bread 700g', 18)">
+      <div>White Bread 700g</div>
+      <small>Stock: 42 units • R 18.00</small>
+    </div>
+    <div class="item" onclick="addSale('Maize Meal 5kg', 64)">
+      <div>Maize Meal 5kg</div>
+      <small>Stock: 19 units • R 64.00</small>
+    </div>
+    <div class="item" onclick="addSale('Cooking Oil 2L', 58)">
+      <div>Cooking Oil 2L</div>
+      <small>Stock: 8 units (LOW) • R 58.00</small>
+    </div>
+    <div class="item" onclick="addSale('2L Cooldrink', 24)">
+      <div>2L Cooldrink</div>
+      <small>Stock: 31 units • R 24.00</small>
+    </div>
+  </div>
+  <div class="cart">
+    <div id="receipt">Tap any SMME item above to ring up sale...</div>
+    <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+      <span id="total">TOTAL: R 0.00</span>
+      <button onclick="resetSale()">PRINT RECEIPT</button>
+    </div>
+  </div>
+  <script>
+    let total = 0; let count = 0;
+    function addSale(name, price) {
+      total += price; count++;
+      document.getElementById('receipt').innerText = 'Added: ' + name + ' (' + count + ' items)';
+      document.getElementById('total').innerText = 'TOTAL: R ' + total.toFixed(2);
+    }
+    function resetSale() { total = 0; count = 0; document.getElementById('receipt').innerText = 'Receipt Printed & Stock Deducted!'; document.getElementById('total').innerText = 'TOTAL: R 0.00'; }
+  <\/script>
+</body>
+</html>`
+                },
+                {
+                    id: 'PRJ-02',
+                    charter: {
+                        name: 'LocalLink — Township Business & Auto-Repair Locator',
+                        manager: 'Amina Daniels',
+                        sponsor: 'Telemetry Digital Directory Initiative',
+                        email: 'amina@telemetry-led.co.za',
+                        phone: '+27 21 555 0192',
+                        orgUnits: 'Mobile & Web Platform, SMME Verification Team',
+                        greenBelts: 'Sipho Ndlovu',
+                        blackBelts: 'Amina Daniels, Thabo Mokoena',
+                        startDate: '2026-11-01',
+                        endDate: '2027-03-31',
+                        expectedSavings: 'R 280,000 / yr',
+                        problem: 'Residents and motorists experiencing car breakdowns or urgent household repairs struggle to locate trusted, verified local mechanics, panel beaters, and plumbers nearby.',
+                        purpose: 'Build a lightweight, low-data geolocation app that connects consumers with verified local SMME service providers, live availability, and instant quote requests.',
+                        businessCase: 'Drives high-intent local customer leads to township workshops while creating verified digital credit profiles for participating SMMEs.',
+                        goals: '1) Sub-2-second search on 3G; 2) 250+ verified auto-repair & trade workshops onboarded; 3) Direct WhatsApp/call bridge.',
+                        deliverables: 'LocalLink Progressive Web App, Workshop Verification Portal, Geolocation Radius API, and Physical QR/NFC Workshop Plaques.',
+                        withinScope: 'GPS radius discovery, trade category filtering (Car Repair, Plumbing, Electrical, Tailoring), verified reviews, and SOS breakdown pin drop.',
+                        outsideScope: 'In-app escrow holding of large automotive spare-part deposits.'
+                    },
+                    dfd: {
+                        selectedNodeId: 'N-201',
+                        nodes: [
+                            { id: 'N-201', title: 'Motorist / Resident GPS Request', type: 'CLIENT APP', protocol: 'HTML5 Geolocation + Low-Data PWA', payload: '{ lat, lng, service_type: "CAR_REPAIR" }' },
+                            { id: 'N-202', title: 'Spatial Radius & Trust Scoring Engine', type: 'API / GATEWAY', protocol: 'PostGIS Spatial Query', payload: '{ radius_km: 5, verified_only: true }' },
+                            { id: 'N-203', title: 'Verified Workshop Directory DB', type: 'DATABASE', protocol: 'PostgreSQL + EdgeBeacon Status', payload: '{ shop_name, bay_open, phone, rating }' }
+                        ],
+                        comments: [
+                            { id: 'C-201', author: 'Amina D.', time: '11:05', text: 'Added one-tap "Share Breakdown Pin" so stranded drivers can send exact coordinates to the nearest mechanic.' }
+                        ]
+                    },
+                    schedule: [
+                        { id: 'MS-201', title: 'Geolocation Radius Search & Service Category API', owner: 'Thabo M.', start: '2026-11-05', finish: '2026-12-20', progress: 90 },
+                        { id: 'MS-202', title: 'Mobile Breakdown SOS & Workshop Profile UI', owner: 'Amina D.', start: '2026-11-18', finish: '2027-01-12', progress: 70 },
+                        { id: 'MS-203', title: 'Onboard & Verify 120 Local Auto-Repair & Trade SMMEs', owner: 'Sipho N.', start: '2026-12-01', finish: '2027-02-28', progress: 40 }
+                    ],
+                    resources: {
+                        team: 'Amina Daniels (Lead), Thabo Mokoena (Backend Spatial API), Sipho Ndlovu (Workshop Verification)',
+                        support: 'Cape Flats Mechanics & Artisans Forum, PostGIS Cloud Instance',
+                        specialNeeds: '200x Weatherproof NFC + QR Workshop Identity Plaques'
+                    },
+                    costs: [
+                        { id: 'CST-201', type: 'Labor', detail: 'Spatial Search API & PWA Engineering', rate: 650, qty: 65, category: 'Labor' },
+                        { id: 'CST-202', type: 'Hardware / Supplies', detail: '200x Laser-Etched NFC Workshop Verification Plaques', rate: 110, qty: 200, category: 'Hardware' },
+                        { id: 'CST-203', type: 'Marketing & Promotion', detail: 'Local Taxi Rank & Auto-Spares Store Poster Campaign', rate: 6000, qty: 1, category: 'Marketing' },
+                        { id: 'CST-204', type: 'Business Activity', detail: 'Field Verification & KYC Onboarding', rate: 4000, qty: 2, category: 'Operations' }
+                    ],
+                    updates: [
+                        { id: 'UP-201', time: '2026-12-08 13:05', user: 'Sipho N.', task: 'Onboard & Verify 120 Local Auto-Repair & Trade SMMEs', severity: 'SLOWDOWN', text: 'Several mobile mechanics operate without formal CIPC paperwork; switching to municipal trade-reference verification.', resolved: false }
+                    ],
+                    codeDraft: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: sans-serif; background: #fff; color: #000; margin: 0; padding: 16px; }
+  .top { background: #000; color: #fff; padding: 12px; display: flex; justify-content: space-between; }
+  input { width: 100%; padding: 10px; margin: 12px 0; border: 2px solid #000; box-sizing: border-box; }
+  .card { border: 1px solid #000; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .badge { background: #000; color: #fff; font-size: 10px; padding: 3px 6px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <strong>LOCALLINK // SMME SERVICE FINDER</strong>
+    <span>GPS: BLUE DOWNS</span>
+  </div>
+  <input type="text" placeholder="Search: Car repair, plumber, welder..." oninput="filterShops(this.value)" />
+  <div id="list">
+    <div class="card" data-tag="car repair mechanic">
+      <div><strong>Apex Auto & Gearbox Repairs</strong><br><small>0.8 km away • Verified Mechanic</small></div>
+      <span class="badge">OPEN NOW</span>
+    </div>
+    <div class="card" data-tag="car repair tyre battery">
+      <div><strong>Mfuleni 24/7 Tyre & Battery SOS</strong><br><small>1.4 km away • Mobile Callout</small></div>
+      <span class="badge">OPEN NOW</span>
+    </div>
+    <div class="card" data-tag="plumbing geyser">
+      <div><strong>KasiFlow Master Plumbers</strong><br><small>2.1 km away • Registered Artisan</small></div>
+      <span class="badge">AVAILABLE</span>
+    </div>
+  </div>
+  <script>
+    function filterShops(q) {
+      q = q.toLowerCase();
+      document.querySelectorAll('.card').forEach(c => {
+        c.style.display = c.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
+      });
+    }
+  <\/script>
+</body>
+</html>`
+                }
+            ]
+        };
+
+        let state = {};
+        let localVideoStream = null;
+
+        // =========================================================================
+        // INITIALIZATION & PERSISTENCE
+        // =========================================================================
+        function init() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+                        state = parsed;
+                    } else {
+                        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    }
+                } else {
+                    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                }
+            } catch (e) {
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+
+            saveState();
+            startClock();
+            renderAll();
+            lucide.createIcons();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Storage save error:', e);
+            }
+        }
+
+        function getActiveProject() {
+            return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0];
+        }
+
+        function formatZAR(val) {
+            return 'R ' + Number(val || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatZARShort(val) {
+            return 'R ' + Math.round(Number(val || 0)).toLocaleString('en-ZA');
+        }
+
+        function startClock() {
+            const tick = () => {
+                const now = new Date();
+                document.getElementById('bottomClock').textContent = now.toTimeString().split(' ')[0];
+            };
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        // =========================================================================
+        // NAVIGATION & PROJECT SWITCHING
+        // =========================================================================
+        function switchView(viewName) {
+            state.activeView = viewName;
+            document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`nav-${viewName}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (viewName === 'code') {
+                renderLivePreview();
+            }
+            saveState();
+            lucide.createIcons();
+        }
+
+        function switchProject(projectId) {
+            state.activeProjectId = projectId;
+            saveState();
+            renderAll();
+        }
+
+        function changeActiveUser(user) {
+            state.activeUser = user;
+            saveState();
+        }
+
+        // =========================================================================
+        // PROJECT ONBOARDING & ARCHIVING
+        // =========================================================================
+        function openOnboardModal() {
+            document.getElementById('onboardModal').classList.remove('hidden');
+        }
+
+        function closeOnboardModal() {
+            document.getElementById('onboardModal').classList.add('hidden');
+        }
+
+        function handleOnboardProject(e) {
+            e.preventDefault();
+            const name = document.getElementById('newProjName').value.trim();
+            const manager = document.getElementById('newProjManager').value.trim();
+            const sponsor = document.getElementById('newProjSponsor').value.trim();
+            const startDate = document.getElementById('newProjStart').value;
+            const endDate = document.getElementById('newProjEnd').value;
+            const problem = document.getElementById('newProjProblem').value.trim();
+
+            const newId = 'PRJ-0' + (state.projects.length + 1);
+            const newProj = {
+                id: newId,
+                charter: {
+                    name,
+                    manager,
+                    sponsor,
+                    email: 'ops@telemetry-led.co.za',
+                    phone: '+27 21 555 0100',
+                    orgUnits: 'Software & Hardware Engineering',
+                    greenBelts: 'Sipho Ndlovu',
+                    blackBelts: manager,
+                    startDate,
+                    endDate,
+                    expectedSavings: 'R 150,000 / yr',
+                    problem,
+                    purpose: 'Deliver custom Telemetry software & hardware solution for local SMME enablement.',
+                    businessCase: 'Scalable local economic development deployment with recurring maintenance.',
+                    goals: 'On-time field deployment and measurable SMME operational efficiency.',
+                    deliverables: 'Production software build, hardware deployment kit, and field training.',
+                    withinScope: 'Core software, hardware integration, and pilot SMME rollout.',
+                    outsideScope: 'Third-party banking integrations.'
+                },
+                dfd: {
+                    selectedNodeId: 'N-1',
+                    nodes: [
+                        { id: 'N-1', title: 'SMME Client Terminal / App', type: 'CLIENT APP', protocol: 'HTTPS / Offline Cache', payload: '{ event_id, smme_id }' },
+                        { id: 'N-2', title: 'Telemetry Core API', type: 'API / GATEWAY', protocol: 'REST JSON', payload: '{ status: "SYNCED" }' }
+                    ],
+                    comments: [
+                        { id: 'C-1', author: manager, time: '09:00', text: 'Initialized baseline architecture flow.' }
+                    ]
+                },
+                schedule: [
+                    { id: 'MS-1', title: 'System Architecture & Hardware Spec Sign-off', owner: manager, start: startDate, finish: endDate, progress: 15 }
+                ],
+                resources: {
+                    team: `${manager}, Telemetry Engineering Team`,
+                    support: 'Telemetry Lab & Cloud Staging',
+                    specialNeeds: 'SMME Pilot Testing Units'
+                },
+                costs: [
+                    { id: 'CST-1', type: 'Labor', detail: 'Core Engineering & Architecture', rate: 600, qty: 40, category: 'Labor' },
+                    { id: 'CST-2', type: 'Marketing & Promotion', detail: 'Product Launch & SMME Outreach', rate: 3500, qty: 1, category: 'Marketing' }
+                ],
+                updates: [
+                    { id: 'UP-1', time: new Date().toISOString().slice(0, 16).replace('T', ' '), user: manager, task: 'System Architecture & Hardware Spec Sign-off', severity: 'UPDATE', text: `Project ${newId} onboarded into Telemetry ACCS.`, resolved: true }
+                ],
+                codeDraft: `<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif; background:#000; color:#fff; padding:24px;">
+  <h2 style="letter-spacing:2px;">TELEMETRY // ${name.toUpperCase()}</h2>
+  <p style="color:#aaa;">Live interactive draft prototype ready for engineering.</p>
+  <button onclick="this.innerText='TELEMETRY NODE ACTIVE'" style="background:#fff; color:#000; border:none; padding:10px 16px; font-weight:bold; cursor:pointer;">TEST INTERACTION</button>
+</body>
+</html>`
+            };
+
+            state.projects.push(newProj);
+            state.activeProjectId = newId;
+            saveState();
+            e.target.reset();
+            closeOnboardModal();
+            renderAll();
+        }
+
+        function deleteActiveProject() {
+            if (state.projects.length <= 1) return;
+            state.projects = state.projects.filter(p => p.id !== state.activeProjectId);
+            state.activeProjectId = state.projects[0].id;
+            saveState();
+            renderAll();
+        }
+
+        // =========================================================================
+        // MODULE 1: PROJECT CHARTER UPDATES
+        // =========================================================================
+        function updateCharterField(field, value) {
+            const proj = getActiveProject();
+            proj.charter[field] = value;
+            saveState();
+            if (field === 'name') {
+                renderProjectDropdown();
+                document.getElementById('charterBannerTitle').textContent = value || 'Untitled Project';
+            }
+        }
+
+        // =========================================================================
+        // MODULE 2: COLLABORATIVE DATA FLOW DIAGRAM (DFD)
+        // =========================================================================
+        function handleAddDfdNode(e) {
+            e.preventDefault();
+            const title = document.getElementById('dfdNodeTitleInput').value.trim();
+            const type = document.getElementById('dfdNodeTypeInput').value;
+            if (!title) return;
+
+            const proj = getActiveProject();
+            const newNode = {
+                id: 'N-' + Date.now(),
+                title,
+                type,
+                protocol: 'HTTPS / JSON Stream',
+                payload: '{ node_status: "ACTIVE" }'
+            };
+            proj.dfd.nodes.push(newNode);
+            proj.dfd.selectedNodeId = newNode.id;
+            saveState();
+            e.target.reset();
+            renderDfd();
+        }
+
+        function selectDfdNode(nodeId) {
+            const proj = getActiveProject();
+            proj.dfd.selectedNodeId = nodeId;
+            saveState();
+            renderDfd();
+        }
+
+        function updateDfdNodeField(nodeId, field, value) {
+            const proj = getActiveProject();
+            const node = proj.dfd.nodes.find(n => n.id === nodeId);
+            if (node) {
+                node[field] = value;
+                saveState();
+                renderDfdNodesOnly();
+            }
+        }
+
+        function deleteDfdNode(nodeId) {
+            const proj = getActiveProject();
+            if (proj.dfd.nodes.length <= 1) return;
+            proj.dfd.nodes = proj.dfd.nodes.filter(n => n.id !== nodeId);
+            proj.dfd.selectedNodeId = proj.dfd.nodes[0].id;
+            saveState();
+            renderDfd();
+        }
+
+        function handleAddDfdComment(e) {
+            e.preventDefault();
+            const input = document.getElementById('dfdCommentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const proj = getActiveProject();
+            proj.dfd.comments.push({
+                id: 'C-' + Date.now(),
+                author: state.activeUser.split('(')[0].trim(),
+                time: new Date().toTimeString().slice(0, 5),
+                text
+            });
+            saveState();
+            input.value = '';
+            renderDfd();
+        }
+
+        // =========================================================================
+        // MODULE 3: SCHEDULE, GANTT, RESOURCES & COSTS
+        // =========================================================================
+        function addScheduleMilestone() {
+            const proj = getActiveProject();
+            proj.schedule.push({
+                id: 'MS-' + Date.now(),
+                title: 'New Team Deliverable / Sprint Task',
+                owner: state.activeUser.split('(')[0].trim(),
+                start: proj.charter.startDate || '2026-12-10',
+                finish: proj.charter.endDate || '2027-01-30',
+                progress: 0
+            });
+            saveState();
+            renderAll();
+        }
+
+        function updateMilestoneField(msId, field, value) {
+            const proj = getActiveProject();
+            const ms = proj.schedule.find(m => m.id === msId);
+            if (ms) {
+                ms[field] = field === 'progress' ? parseInt(value, 10) : value;
+                saveState();
+                renderProgressMetrics();
+                renderGanttChart();
+                renderUpdatesView();
+            }
+        }
+
+        function deleteMilestone(msId) {
+            const proj = getActiveProject();
+            proj.schedule = proj.schedule.filter(m => m.id !== msId);
+            saveState();
+            renderAll();
+        }
+
+        function updateResourceField(field, value) {
+            const proj = getActiveProject();
+            proj.resources[field] = value;
+            saveState();
+        }
+
+        function addCostRow() {
+            const proj = getActiveProject();
+            proj.costs.push({
+                id: 'CST-' + Date.now(),
+                type: 'Marketing & Promotion',
+                detail: 'Product Promotion / Operational Charge',
+                rate: 1000,
+                qty: 1,
+                category: 'Marketing'
+            });
+            saveState();
+            renderCostsTable();
+            renderCompanyTreasuryHeader();
+        }
+
+        function updateCostField(costId, field, value) {
+            const proj = getActiveProject();
+            const item = proj.costs.find(c => c.id === costId);
+            if (item) {
+                item[field] = (field === 'rate' || field === 'qty') ? (parseFloat(value) || 0) : value;
+                saveState();
+                renderCostsTable();
+                renderCompanyTreasuryHeader();
+            }
+        }
+
+        function deleteCostRow(costId) {
+            const proj = getActiveProject();
+            proj.costs = proj.costs.filter(c => c.id !== costId);
+            saveState();
+            renderCostsTable();
+            renderCompanyTreasuryHeader();
+        }
+
+        // =========================================================================
+        // MODULE 4: BLOCKERS & TIME-STAMPED TEAM UPDATES
+        // =========================================================================
+        function handlePostUpdate(e) {
+            e.preventDefault();
+            const task = document.getElementById('updateTaskSelect').value;
+            const severity = document.getElementById('updateSeveritySelect').value;
+            const text = document.getElementById('updateMessageInput').value.trim();
+            if (!text) return;
+
+            appendTeamUpdate(task, severity, text);
+            document.getElementById('updateMessageInput').value = '';
+        }
+
+        function handleQuickBottomPost(e) {
+            e.preventDefault();
+            const input = document.getElementById('quickBottomInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const proj = getActiveProject();
+            const defaultTask = proj.schedule[0] ? proj.schedule[0].title : 'General Project Execution';
+            appendTeamUpdate(defaultTask, 'BLOCKED', text);
+            input.value = '';
+        }
+
+        function appendTeamUpdate(task, severity, text) {
+            const proj = getActiveProject();
+            const now = new Date();
+            const timeStr = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
+
+            proj.updates.unshift({
+                id: 'UP-' + Date.now(),
+                time: timeStr,
+                user: state.activeUser.split('(')[0].trim(),
+                task,
+                severity,
+                text,
+                resolved: severity === 'UPDATE'
+            });
+            saveState();
+            renderUpdatesView();
+            renderBottomBar();
+        }
+
+        function toggleResolveUpdate(upId) {
+            const proj = getActiveProject();
+            const item = proj.updates.find(u => u.id === upId);
+            if (item) {
+                item.resolved = !item.resolved;
+                saveState();
+                renderUpdatesView();
+                renderBottomBar();
+            }
+        }
+
+        // =========================================================================
+        // MODULE 5: LIVE CODE & REAL-TIME INTERFACE PREVIEW
+        // =========================================================================
+        function handleCodeEdit(code) {
+            const proj = getActiveProject();
+            proj.codeDraft = code;
+            saveState();
+            renderLivePreview();
+        }
+
+        function renderLivePreview() {
+            const proj = getActiveProject();
+            const iframe = document.getElementById('livePreviewIframe');
+            if (iframe) {
+                iframe.srcdoc = proj.codeDraft || '<body></body>';
+            }
+        }
+
+        function resetProjectCode() {
+            const proj = getActiveProject();
+            const def = DEFAULT_STATE.projects.find(p => p.id === proj.id);
+            if (def) {
+                proj.codeDraft = def.codeDraft;
+                saveState();
+                document.getElementById('projectCodeEditor').value = proj.codeDraft;
+                renderLivePreview();
+            }
+        }
+
+        // =========================================================================
+        // COMPANY ACCOUNTING MODAL & VIDEO MODAL
+        // =========================================================================
+        function openCompanyLedgerModal() {
+            renderCompanyModalContent();
+            document.getElementById('companyLedgerModal').classList.remove('hidden');
+        }
+
+        function closeCompanyLedgerModal() {
+            document.getElementById('companyLedgerModal').classList.add('hidden');
+        }
+
+        function handleAddCompanyEntry(e) {
+            e.preventDefault();
+            const category = document.getElementById('compAcctCategory').value;
+            const desc = document.getElementById('compAcctDesc').value.trim();
+            const amount = parseFloat(document.getElementById('compAcctAmount').value) || 0;
+            if (!desc || amount <= 0) return;
+
+            state.companyLedger.unshift({
+                id: 'CL-' + Date.now(),
+                category,
+                desc,
+                amount,
+                date: new Date().toISOString().slice(0, 10)
+            });
+            saveState();
+            e.target.reset();
+            renderCompanyModalContent();
+            renderCompanyTreasuryHeader();
+        }
+
+        function openVideoModal() {
+            document.getElementById('videoModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeVideoModal() {
+            document.getElementById('videoModal').classList.add('hidden');
+        }
+
+        async function startLocalCamera() {
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    localVideoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    const vid = document.getElementById('modalLocalVideo');
+                    vid.srcObject = localVideoStream;
+                    vid.classList.remove('hidden');
+                    document.getElementById('modalLocalPlaceholder').classList.add('hidden');
+                }
+            } catch (err) {
+                document.getElementById('modalLocalPlaceholder').innerHTML = `
+                    <div class="text-xs font-bold text-white">Encrypted Voice & Telemetry Active</div>
+                    <div class="text-[10px] text-neutral-400 mt-1">Camera hardware unavailable in sandbox</div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // RENDERING ENGINE
+        // =========================================================================
+        function renderAll() {
+            const proj = getActiveProject();
+            if (!proj) return;
+
+            renderProjectDropdown();
+            renderCompanyTreasuryHeader();
+            renderProgressMetrics();
+
+            // Module 1: Charter
+            document.getElementById('charterBannerTitle').textContent = proj.charter.name;
+            document.getElementById('charterProjectIdTag').textContent = `ID: ${proj.id}`;
+            document.querySelectorAll('[data-charter]').forEach(el => {
+                const key = el.getAttribute('data-charter');
+                el.value = proj.charter[key] || '';
+            });
+
+            // Module 2: DFD
+            document.getElementById('dfdProjectTitle').textContent = `Data Flow Architecture // ${proj.charter.name}`;
+            renderDfd();
+
+            // Module 3: Schedule, Gantt, Resources & Costs
+            renderScheduleTable();
+            renderGanttChart();
+            document.querySelectorAll('[data-resource]').forEach(el => {
+                const key = el.getAttribute('data-resource');
+                el.value = proj.resources[key] || '';
+            });
+            renderCostsTable();
+
+            // Module 4: Blockers & Updates
+            renderUpdatesView();
+
+            // Module 5: Code & Live Interface
+            document.getElementById('codeStudioProjectTitle').textContent = `Live Draft Studio // ${proj.charter.name}`;
+            document.getElementById('projectCodeEditor').value = proj.codeDraft || '';
+            renderLivePreview();
+
+            // Bottom Bar
+            renderBottomBar();
+
+            // Active View Tab
+            switchView(state.activeView || 'description');
+            lucide.createIcons();
+        }
+
+        function renderProjectDropdown() {
+            const select = document.getElementById('projectDropdown');
+            select.innerHTML = state.projects.map(p => `
+                <option value="${p.id}" ${p.id === state.activeProjectId ? 'selected' : ''}>
+                    ${p.id} — ${p.charter.name}
+                </option>
+            `).join('');
+        }
+
+        function renderCompanyTreasuryHeader() {
+            // Calculate company balance across company ledger minus all project expenses
+            let inflow = 0;
+            let compOutflow = 0;
+            state.companyLedger.forEach(entry => {
+                if (entry.category === 'Capital Inflow') inflow += Number(entry.amount);
+                else compOutflow += Number(entry.amount);
+            });
+
+            let projectExpenses = 0;
+            state.projects.forEach(p => {
+                p.costs.forEach(c => {
+                    projectExpenses += (Number(c.rate) * Number(c.qty));
+                });
+            });
+
+            const netTreasury = inflow - compOutflow - projectExpenses;
+            document.getElementById('topCompanyBalance').textContent = formatZARShort(netTreasury);
+        }
+
+        function renderProgressMetrics() {
+            const proj = getActiveProject();
+            const total = proj.schedule.length
+                ? Math.round(proj.schedule.reduce((sum, m) => sum + Number(m.progress || 0), 0) / proj.schedule.length)
+                : 0;
+            document.getElementById('sidebarProgressPct').textContent = `${total}%`;
+            document.getElementById('sidebarProgressBar').style.width = `${total}%`;
+        }
+
+        function renderDfd() {
+            renderDfdNodesOnly();
+            const proj = getActiveProject();
+            const node = proj.dfd.nodes.find(n => n.id === proj.dfd.selectedNodeId) || proj.dfd.nodes[0];
+            const inspector = document.getElementById('dfdInspectorContent');
+
+            if (node) {
+                inspector.innerHTML = `
+                    <div class="space-y-2">
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-neutral-500">NODE LABEL</label>
+                            <input type="text" value="${node.title}" oninput="updateDfdNodeField('${node.id}', 'title', this.value)"
+                                class="w-full border border-neutral-300 bg-white px-2 py-1 text-xs font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-neutral-500">TRANSPORT PROTOCOL</label>
+                            <input type="text" value="${node.protocol}" oninput="updateDfdNodeField('${node.id}', 'protocol', this.value)"
+                                class="w-full border border-neutral-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-bold uppercase text-neutral-500">DATA PAYLOAD SCHEMA</label>
+                            <input type="text" value="${node.payload}" oninput="updateDfdNodeField('${node.id}', 'payload', this.value)"
+                                class="w-full border border-neutral-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                        </div>
+                    </div>
+                `;
+            }
+
+            const commentsEl = document.getElementById('dfdCommentsList');
+            commentsEl.innerHTML = proj.dfd.comments.map(c => `
+                <div class="border border-neutral-200 bg-neutral-50 p-2.5">
+                    <div class="flex justify-between text-[10px] text-neutral-500 mb-1">
+                        <span class="font-bold text-black">${c.author}</span>
+                        <span class="font-mono-code">${c.time}</span>
+                    </div>
+                    <p class="text-neutral-800 leading-snug">${c.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderDfdNodesOnly() {
+            const proj = getActiveProject();
+            const container = document.getElementById('dfdNodesContainer');
+            document.getElementById('dfdNodeCounter').textContent = `${proj.dfd.nodes.length} NODES`;
+
+            container.innerHTML = proj.dfd.nodes.map((node, idx) => {
+                const isSelected = node.id === proj.dfd.selectedNodeId;
+                return `
+                    <div onclick="selectDfdNode('${node.id}')"
+                        class="w-full max-w-xl bg-white border-2 ${isSelected ? 'border-black shadow-md' : 'border-neutral-400 hover:border-black'} p-3.5 cursor-pointer transition-all">
+                        <div class="flex items-center justify-between text-[10px] font-mono-code mb-1">
+                            <span class="px-2 py-0.5 bg-black text-white font-bold">STEP 0${idx + 1} // ${node.type}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-neutral-500">${node.protocol}</span>
+                                <button onclick="event.stopPropagation(); deleteDfdNode('${node.id}')" class="text-neutral-400 hover:text-black font-bold">✕</button>
+                            </div>
+                        </div>
+                        <div class="text-sm font-extrabold text-black">${node.title}</div>
+                        <div class="mt-1.5 bg-neutral-100 border border-neutral-200 px-2.5 py-1 text-[11px] font-mono-code text-neutral-700 truncate">
+                            PAYLOAD: ${node.payload}
+                        </div>
+                    </div>
+                    ${idx < proj.dfd.nodes.length - 1 ? `
+                        <div class="flex flex-col items-center text-black py-0.5">
+                            <div class="w-0.5 h-5 bg-black"></div>
+                            <div class="text-[10px] font-mono-code bg-white border border-neutral-300 px-2 py-0.5">DATA STREAM ↓</div>
+                            <div class="w-0.5 h-4 bg-black"></div>
+                        </div>
+                    ` : ''}
+                `;
+            }).join('');
+        }
+
+        function renderScheduleTable() {
+            const proj = getActiveProject();
+            const tbody = document.getElementById('scheduleTableBody');
+            tbody.innerHTML = proj.schedule.map(ms => `
+                <tr class="hover:bg-neutral-50">
+                    <td class="border-r border-neutral-300 p-1">
+                        <input type="text" value="${ms.title}" oninput="updateMilestoneField('${ms.id}', 'title', this.value)" class="bw-input-sheet font-medium" />
+                    </td>
+                    <td class="border-r border-neutral-300 p-1">
+                        <input type="text" value="${ms.owner}" oninput="updateMilestoneField('${ms.id}', 'owner', this.value)" class="bw-input-sheet" />
+                    </td>
+                    <td class="border-r border-neutral-300 p-1">
+                        <input type="date" value="${ms.start}" oninput="updateMilestoneField('${ms.id}', 'start', this.value)" class="bw-input-sheet font-mono-code text-xs" />
+                    </td>
+                    <td class="border-r border-neutral-300 p-1">
+                        <input type="date" value="${ms.finish}" oninput="updateMilestoneField('${ms.id}', 'finish', this.value)" class="bw-input-sheet font-mono-code text-xs" />
+                    </td>
+                    <td class="border-r border-neutral-300 px-2.5 py-1.5">
+                        <div class="flex items-center gap-2">
+                            <input type="range" min="0" max="100" step="5" value="${ms.progress}"
+                                oninput="updateMilestoneField('${ms.id}', 'progress', this.value); this.nextElementSibling.textContent = this.value + '%'"
+                                class="bw-slider flex-1" />
+                            <span class="font-mono-code text-[11px] font-bold w-8 text-right">${ms.progress}%</span>
+                        </div>
+                    </td>
+                    <td class="p-1 text-center">
+                        <button onclick="deleteMilestone('${ms.id}')" class="text-neutral-400 hover:text-black font-bold px-2 py-1 cursor-pointer">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderGanttChart() {
+            const proj = getActiveProject();
+            const container = document.getElementById('ganttChartContainer');
+            if (!proj.schedule.length) {
+                container.innerHTML = `<p class="text-xs text-neutral-500">Add milestones above to render Gantt bars.</p>`;
+                return;
+            }
+
+            // Compute min & max dates for proportional bar positioning
+            const timestamps = proj.schedule.flatMap(m => [new Date(m.start).getTime(), new Date(m.finish).getTime()]).filter(t => !isNaN(t));
+            const minT = Math.min(...timestamps);
+            const maxT = Math.max(...timestamps);
+            const span = Math.max(maxT - minT, 86400000 * 7);
+
+            document.getElementById('ganttRangeLabel').textContent =
+                `${new Date(minT).toISOString().slice(0, 10)}  →  ${new Date(maxT).toISOString().slice(0, 10)}`;
+
+            container.innerHTML = proj.schedule.map(ms => {
+                const s = new Date(ms.start).getTime();
+                const f = new Date(ms.finish).getTime();
+                const leftPct = !isNaN(s) ? Math.max(0, Math.min(85, ((s - minT) / span) * 100)) : 0;
+                const widthPct = (!isNaN(s) && !isNaN(f)) ? Math.max(12, Math.min(100 - leftPct, ((f - s) / span) * 100)) : 30;
+
+                return `
+                    <div class="grid grid-cols-12 items-center gap-3 text-xs">
+                        <div class="col-span-4 sm:col-span-3 truncate font-semibold text-black" title="${ms.title}">
+                            ${ms.title}
+                        </div>
+                        <div class="col-span-8 sm:col-span-9 bg-neutral-200 h-6 border border-neutral-300 relative">
+                            <div style="left: ${leftPct}%; width: ${widthPct}%;"
+                                class="absolute top-0 bottom-0 bg-neutral-400 border border-black overflow-hidden flex items-center">
+                                <div style="width: ${ms.progress}%;" class="h-full bg-black"></div>
+                                <span class="relative z-10 px-1.5 text-[10px] font-mono-code font-bold text-white mix-blend-difference whitespace-nowrap">
+                                    ${ms.owner} (${ms.progress}%)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCostsTable() {
+            const proj = getActiveProject();
+            const tbody = document.getElementById('costsTableBody');
+            let grandTotal = 0;
+
+            tbody.innerHTML = proj.costs.map(item => {
+                const amount = Number(item.rate || 0) * Number(item.qty || 0);
+                grandTotal += amount;
+                return `
+                    <tr class="hover:bg-neutral-50">
+                        <td class="border-r border-neutral-300 bg-neutral-100 p-1">
+                            <select onchange="updateCostField('${item.id}', 'type', this.value)" class="bw-input-sheet font-bold">
+                                <option value="Labor" ${item.type === 'Labor' ? 'selected' : ''}>Labor</option>
+                                <option value="Hardware / Supplies" ${item.type === 'Hardware / Supplies' ? 'selected' : ''}>Hardware / Supplies</option>
+                                <option value="Marketing & Promotion" ${item.type === 'Marketing & Promotion' ? 'selected' : ''}>Marketing & Promotion</option>
+                                <option value="Business Activity" ${item.type === 'Business Activity' ? 'selected' : ''}>Business Activity</option>
+                                <option value="Savings & CSI Donation" ${item.type === 'Savings & CSI Donation' ? 'selected' : ''}>Savings & CSI Donation</option>
+                                <option value="Miscellaneous" ${item.type === 'Miscellaneous' ? 'selected' : ''}>Miscellaneous</option>
+                            </select>
+                        </td>
+                        <td class="border-r border-neutral-300 p-1">
+                            <input type="text" value="${item.detail}" oninput="updateCostField('${item.id}', 'detail', this.value)" class="bw-input-sheet" />
+                        </td>
+                        <td class="border-r border-neutral-300 p-1">
+                            <input type="number" step="0.01" value="${item.rate}" oninput="updateCostField('${item.id}', 'rate', this.value)" class="bw-input-sheet text-right font-mono-code" />
+                        </td>
+                        <td class="border-r border-neutral-300 p-1">
+                            <input type="number" step="1" value="${item.qty}" oninput="updateCostField('${item.id}', 'qty', this.value)" class="bw-input-sheet text-center font-mono-code" />
+                        </td>
+                        <td class="border-r border-neutral-300 px-3 py-2 text-right font-mono-code font-bold bg-neutral-50">
+                            ${formatZAR(amount)}
+                        </td>
+                        <td class="p-1 text-center">
+                            <button onclick="deleteCostRow('${item.id}')" class="text-neutral-400 hover:text-black font-bold px-2 py-1 cursor-pointer">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('costsTotalCell').textContent = formatZAR(grandTotal);
+            document.getElementById('charterEstimatedCostsDisplay').textContent = formatZARShort(grandTotal);
+        }
+
+        function renderUpdatesView() {
+            const proj = getActiveProject();
+
+            // Populate Task dropdown in update form
+            const taskSelect = document.getElementById('updateTaskSelect');
+            taskSelect.innerHTML = proj.schedule.map(m => `<option value="${m.title}">${m.title}</option>`).join('') +
+                `<option value="General Project Operations">General Project Operations</option>`;
+
+            // Top Half: Interactive Task Execution Cards
+            const ganttOverview = document.getElementById('updatesGanttOverview');
+            ganttOverview.innerHTML = proj.schedule.map(ms => `
+                <div class="bg-white border border-neutral-300 p-3 flex flex-col justify-between gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-extrabold text-black">${ms.title}</div>
+                            <div class="text-[11px] text-neutral-500">Owner: ${ms.owner} • Due: ${ms.finish}</div>
+                        </div>
+                        <span class="font-mono-code text-xs font-bold px-2 py-0.5 bg-black text-white">${ms.progress}%</span>
+                    </div>
+                    <input type="range" min="0" max="100" step="5" value="${ms.progress}"
+                        oninput="updateMilestoneField('${ms.id}', 'progress', this.value)"
+                        class="bw-slider w-full" />
+                </div>
+            `).join('');
+
+            // Count Blockers
+            const activeBlockers = proj.updates.filter(u => !u.resolved && (u.severity === 'BLOCKED' || u.severity === 'SLOWDOWN')).length;
+            const resolvedCount = proj.updates.filter(u => u.resolved).length;
+            document.getElementById('updatesOpenBlockersBadge').textContent = `${activeBlockers} ACTIVE BLOCKERS`;
+            document.getElementById('updatesResolvedBadge').textContent = `${resolvedCount} RESOLVED`;
+            document.getElementById('sidebarBlockerCount').textContent = activeBlockers;
+
+            // Bottom Half: Line-by-Line Time-Stamped Log
+            const logContainer = document.getElementById('timeUpdatesLogContainer');
+            logContainer.innerHTML = proj.updates.map(u => {
+                const badgeStyle = u.resolved
+                    ? 'border border-neutral-400 text-neutral-500 bg-neutral-100'
+                    : (u.severity === 'BLOCKED' ? 'bg-black text-white font-bold' : 'bg-neutral-800 text-white');
+                return `
+                    <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-neutral-50 ${u.resolved ? 'opacity-65' : ''}">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <span class="text-neutral-500 shrink-0">[${u.time}]</span>
+                            <span class="px-1.5 py-0.5 text-[10px] uppercase shrink-0 ${badgeStyle}">${u.resolved ? 'RESOLVED' : u.severity}</span>
+                            <span class="font-bold text-black shrink-0">${u.user}:</span>
+                            <span class="text-neutral-800">${u.text}</span>
+                            <span class="text-[10px] text-neutral-500">(${u.task})</span>
+                        </div>
+                        <button onclick="toggleResolveUpdate('${u.id}')" class="text-[10px] font-sans font-semibold border border-neutral-400 hover:border-black px-2 py-0.5 shrink-0 cursor-pointer self-start sm:self-center">
+                            ${u.resolved ? 'Reopen' : 'Mark Resolved'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBottomBar() {
+            const proj = getActiveProject();
+            const latest = proj.updates[0];
+            const el = document.getElementById('bottomLatestUpdate');
+            if (latest) {
+                el.textContent = `[${latest.time}] [${latest.severity}] ${latest.user}: ${latest.text}`;
+            } else {
+                el.textContent = `[${proj.id}] No active blockers reported.`;
+            }
+        }
+
+        function renderCompanyModalContent() {
+            const buckets = {
+                'Business Activity': 0,
+                'Marketing & Promotion': 0,
+                'Company Savings': 0,
+                'Donations & CSI': 0,
+                'Hardware Inventory': 0,
+                'Capital Inflow': 0
+            };
+
+            state.companyLedger.forEach(e => {
+                if (buckets[e.category] !== undefined) buckets[e.category] += Number(e.amount);
+            });
+
+            // Also aggregate project-level marketing, hardware, and savings/donations
+            state.projects.forEach(p => {
+                p.costs.forEach(c => {
+                    const amt = Number(c.rate) * Number(c.qty);
+                    if (c.type === 'Marketing & Promotion') buckets['Marketing & Promotion'] += amt;
+                    if (c.type === 'Hardware / Supplies') buckets['Hardware Inventory'] += amt;
+                    if (c.type === 'Savings & CSI Donation') buckets['Donations & CSI'] += amt;
+                    if (c.type === 'Business Activity') buckets['Business Activity'] += amt;
+                });
+            });
+
+            const bucketContainer = document.getElementById('companyAccountingBuckets');
+            bucketContainer.innerHTML = Object.entries(buckets).map(([label, val]) => `
+                <div class="border border-neutral-300 p-2.5 bg-neutral-50">
+                    <div class="text-[9px] font-bold uppercase text-neutral-500 truncate">${label}</div>
+                    <div class="text-sm font-extrabold font-mono-code text-black mt-1">${formatZARShort(val)}</div>
+                </div>
+            `).join('');
+
+            const listEl = document.getElementById('companyLedgerList');
+            listEl.innerHTML = state.companyLedger.map(e => `
+                <div class="px-3 py-2 flex items-center justify-between text-xs bg-white">
+                    <div>
+                        <span class="font-bold text-black">[${e.category}]</span>
+                        <span class="text-neutral-700 ml-1">${e.desc}</span>
+                        <span class="text-[10px] text-neutral-400 ml-2 font-mono-code">${e.date}</span>
+                    </div>
+                    <span class="font-mono-code font-bold">${formatZARShort(e.amount)}</span>
+                </div>
+            `).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
